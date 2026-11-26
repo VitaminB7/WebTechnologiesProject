@@ -75,11 +75,11 @@
 
 ## อ่านโค้ดและทดสอบ
 
-- เริ่มจาก `sec2_gr1_fe_src/public/js/api.js` (Fetch) → `sec2_gr1_ws_src/src/app.js` (CORS, session, router) → `src/routes/` (ตรวจข้อมูล, SQL, JSON) ดูรายละเอียดใน [API contract](docs/API.md)
+- เริ่มจาก `sec2_gr1_fe_src/public/js/api.js` (Fetch) → `sec2_gr1_ws_src/src/app.js` (CORS, session, router) → `src/routes/` (ตรวจข้อมูล, SQL, JSON) 
 - หน้ารายละเอียดห้องใช้ [Frankfurter](https://frankfurter.dev/javascript/) แสดงค่าเช่า USD โดยประมาณ ราคาหลักแสดงเป็นบาทเสมอ
 - รัน `npm test` ใน `sec2_gr1_ws_src` โดยใช้บัญชี MySQL ที่มีสิทธิ์สร้างและลบฐานทดสอบ `condong_condo_test`
 - นำเข้า Postman Collection และรันตามลำดับด้วยฐานข้อมูลสาธิต เริ่มที่ Login เพื่อเก็บ session cookie เลือก PNG/JPEG/WebP ขนาดไม่เกิน 2 MB ในช่อง `images` ก่อนทดสอบอัปโหลด
-- ใช้ผลทดสอบจริงและ HTTP status ประกอบรายงาน ดู [งานที่กลุ่มต้องเติม](TODO.md)
+- ใช้ผลทดสอบจริงและ HTTP status ประกอบรายงาน 
 
 ## ใช้ฐานข้อมูลเดิม
 
@@ -87,7 +87,3 @@
 
 คำสั่ง `npm run db:reset` ในโฟลเดอร์ Web Service จะ **ลบและสร้างฐานข้อมูลใน DB_NAME ใหม่** ใช้เมื่อต้องการกลับไปที่ข้อมูลสาธิต
 
-
-## การใช้รูปภาพหลัง clone หรือ pull
-
-รูปห้องต้นฉบับและรูปทีมอยู่ใน Git แล้ว เว็บเซอร์วิสรองรับรูปห้องต้นฉบับแม้ uploads ว่าง ดูรายละเอียดและข้อแตกต่างของรูปที่อัปโหลดเพิ่มใน [คู่มือรูปภาพ](docs/IMAGES.md)
