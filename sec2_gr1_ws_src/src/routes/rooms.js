@@ -393,12 +393,12 @@ function buildSearchWhere(query) {
 // ---------------------------------------------------------------
 // GET /api/rooms — ค้นหาห้อง (ทุกคนเรียกได้) ทุกค่าไม่บังคับ:
 //   type, minPrice, maxPrice, bedrooms, available, floor, minCondition, q, page, pageSize, sort
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": [Room...], "meta": { "page": 1, "pageSize": 12, "total": 20 } })
+// Postman ตัวอย่างที่ 1 (List rooms without filters → 200)
 //   method: GET    URL: http://localhost:3000/api/rooms
-// Postman ตัวอย่างที่ 2 (กรองหลายค่า → 200)
-//   method: GET    URL: http://localhost:3000/api/rooms?type=Deluxe%20room&floor=12&minCondition=3&available=true
-// Postman ตัวอย่างที่ 3 (ค่าผิด → 400 fields.minCondition)
-//   method: GET    URL: http://localhost:3000/api/rooms?minCondition=9
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Search with three criteria → 200)
+//   method: GET    URL: http://localhost:3000/api/rooms?type=Deluxe%20room&floor=12&minCondition=3
+//   body: (ไม่มี)
 // ---------------------------------------------------------------
 router.get('/rooms', async (req, res, next) => {
   try {
@@ -443,12 +443,12 @@ router.get('/rooms', async (req, res, next) => {
 
 // ---------------------------------------------------------------
 // GET /api/rooms/:id — ดูห้อง 1 ห้อง (ทุกคนเรียกได้)
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": Room })
+// Postman ตัวอย่างที่ 1 (Read seeded room → 200 { "data": Room })
 //   method: GET    URL: http://localhost:3000/api/rooms/L-1201
-// Postman ตัวอย่างที่ 2 (ไม่มีห้องนี้ → 404)
-//   method: GET    URL: http://localhost:3000/api/rooms/L-4242
-// Postman ตัวอย่างที่ 3 (รหัสห้องผิดรูปแบบ → 400)
-//   method: GET    URL: http://localhost:3000/api/rooms/1201
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Check the room was deleted → 404)
+//   method: GET    URL: http://localhost:3000/api/rooms/L-1999
+//   body: (ไม่มี, เรียกหลัง DELETE /api/rooms/L-1999)
 // ---------------------------------------------------------------
 router.get('/rooms/:id', async (req, res, next) => {
   try {
@@ -471,19 +471,19 @@ router.get('/rooms/:id', async (req, res, next) => {
 // ---------------------------------------------------------------
 // POST /api/rooms — เพิ่มห้องใหม่ (ต้องล็อกอิน: Admin หรือ SuperAdmin)
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 201 { "data": Room })
+// Postman ตัวอย่างที่ 1 (Create room → 201 { "data": Room })
 //   method: POST   URL: http://localhost:3000/api/rooms
+//   header: Content-Type: application/json
 //   body (raw JSON):
 //   { "roomId": "L-1999", "building": "Building A", "floor": 19, "roomType": "Studio",
-//     "bedrooms": 0, "size": 24, "price": 9000, "description": "New studio", "conditionRating": 4,
-//     "minimumLease": 6, "available": true,
-//     "appliances": [{ "serialNumber": "TV-1999-01", "name": "TV" }],
-//     "owner": { "name": "Somsak Dee", "phone": "081-111-2222", "email": "", "lineId": "" } }
-// Postman ตัวอย่างที่ 2 (ข้อมูลผิด → 400 fields.floor, fields.conditionRating, fields.owner.phone ...)
+//     "bedrooms": 0, "size": 27, "price": 10000, "conditionRating": 4, "minimumLease": 12,
+//     "available": true, "description": "Room created by the Phase 2 collection.",
+//     "owner": { "name": "Demo Owner", "phone": "080-000-0000" }, "appliances": [] }
+// Postman ตัวอย่างที่ 2 (Create room with invalid data → 400)
 //   method: POST   URL: http://localhost:3000/api/rooms
-//   body (raw JSON): { "roomId": "L-1999", "floor": 0, "conditionRating": 9, "owner": { "phone": "0811112222" } }
-// Postman ตัวอย่างที่ 3 (รหัสห้องซ้ำ → 409)
-//   method: POST   URL: http://localhost:3000/api/rooms   body: เหมือนตัวอย่างที่ 1 แต่ "roomId": "L-1201"
+//   header: Content-Type: application/json
+//   body (raw JSON):
+//   { "roomId": "L-1999", "floor": 0, "conditionRating": 9, "owner": { "phone": "0811112222" } }
 // ---------------------------------------------------------------
 router.post('/rooms', requireLogin, async (req, res, next) => {
   try {
@@ -532,13 +532,22 @@ router.post('/rooms', requireLogin, async (req, res, next) => {
 // PUT /api/rooms/:id — แก้ไขห้องทั้งก้อน (ต้องล็อกอิน) roomId ใน body ไม่ถูกใช้ (ใช้ :id จาก URL)
 // เครื่องใช้ถูกแทนที่ด้วยรายการใหม่ทั้งหมด / รูปไม่เปลี่ยน (จัดการรูปที่ /api/rooms/:id/images)
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": Room })
-//   method: PUT    URL: http://localhost:3000/api/rooms/L-1201
-//   body (raw JSON): เหมือน POST แต่แก้ค่า เช่น "price": 16000, "floor": 12, "conditionRating": 4
-// Postman ตัวอย่างที่ 2 (ไม่มีห้องนี้ → 404)
-//   method: PUT    URL: http://localhost:3000/api/rooms/L-4242   body: Room ที่ถูกต้อง
-// Postman ตัวอย่างที่ 3 (ข้อมูลผิด → 400)
-//   method: PUT    URL: http://localhost:3000/api/rooms/L-1201   body (raw JSON): { "price": -5 }
+// Postman ตัวอย่างที่ 1 (Update room → 200 { "data": Room })
+//   method: PUT    URL: http://localhost:3000/api/rooms/L-1999
+//   header: Content-Type: application/json
+//   body (raw JSON):
+//   { "roomId": "L-1999", "building": "Building A", "floor": 19, "roomType": "Studio",
+//     "bedrooms": 0, "size": 27, "price": 11000, "conditionRating": 4, "minimumLease": 12,
+//     "available": true, "description": "Room created by the Phase 2 collection.",
+//     "owner": { "name": "Demo Owner", "phone": "080-000-0000" }, "appliances": [] }
+// Postman ตัวอย่างที่ 2 (Update non-existent room → 404)
+//   method: PUT    URL: http://localhost:3000/api/rooms/L-4242
+//   header: Content-Type: application/json
+//   body (raw JSON):
+//   { "building": "Building A", "floor": 19, "roomType": "Studio",
+//     "bedrooms": 0, "size": 27, "price": 11000, "conditionRating": 4, "minimumLease": 12,
+//     "available": true, "description": "Attempt to update a room that does not exist.",
+//     "owner": { "name": "Demo Owner", "phone": "080-000-0000" }, "appliances": [] }
 // ---------------------------------------------------------------
 router.put('/rooms/:id', requireLogin, async (req, res, next) => {
   try {
@@ -590,10 +599,12 @@ router.put('/rooms/:id', requireLogin, async (req, res, next) => {
 // ---------------------------------------------------------------
 // DELETE /api/rooms/:id — ลบห้อง (ต้องล็อกอิน) เครื่องใช้และแถวรูปถูกลบตาม (FK CASCADE) แล้วลบไฟล์รูปด้วย
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": { "ok": true } })
+// Postman ตัวอย่างที่ 1 (Delete demo room → 200 { "data": { "ok": true } })
 //   method: DELETE URL: http://localhost:3000/api/rooms/L-1999
-// Postman ตัวอย่างที่ 2 (ไม่มีห้องนี้ → 404)
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Delete non-existent room → 404)
 //   method: DELETE URL: http://localhost:3000/api/rooms/L-4242
+//   body: (ไม่มี)
 // ---------------------------------------------------------------
 router.delete('/rooms/:id', requireLogin, async (req, res, next) => {
   try {

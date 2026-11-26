@@ -9,12 +9,12 @@ const router = express.Router();
 // ---------------------------------------------------------------
 // GET /api/logs — Log ล่าสุด 100 แถว ใหม่สุดก่อน (SuperAdmin เท่านั้น)
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (ล็อกอินเป็น admin_main → 200 { "data": [{ "logId": "L-12", "username": ..., "changed": ..., "dateTime": ... }] })
+// Postman ตัวอย่างที่ 1 (Read activity log → 200 { "data": [{ "logId": "L-12", "username": ..., "changed": ..., "dateTime": ... }] })
 //   method: GET    URL: http://localhost:3000/api/logs
-// Postman ตัวอย่างที่ 2 (ล็อกอินเป็น Admin ธรรมดา เช่น listing_ploy → 403)
+//   body: (ไม่มี, ขณะล็อกอินเป็น admin_main)
+// Postman ตัวอย่างที่ 2 (Read activity log after logout → 401)
 //   method: GET    URL: http://localhost:3000/api/logs
-// Postman ตัวอย่างที่ 3 (ยังไม่ล็อกอิน → 401)
-//   method: GET    URL: http://localhost:3000/api/logs
+//   body: (ไม่มี, เรียกหลัง POST /api/auth/logout)
 // ---------------------------------------------------------------
 router.get('/logs', requireLogin, requireSuperAdmin, async (req, res, next) => {
   try {

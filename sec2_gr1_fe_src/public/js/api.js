@@ -191,7 +191,15 @@ async function listLogs() {
   return json.data || [];
 }
 
+// ---------------------------------------------------------------
 // เว็บเซอร์วิสสาธารณะ: อ่านอัตรา 1 บาทเป็นดอลลาร์จาก Frankfurter
+// Postman ตัวอย่างที่ 1 (Get THB to USD exchange rate → 200 { "date": "...", "base": "THB", "quote": "USD", "rate": ... })
+//   method: GET    URL: https://api.frankfurter.dev/v2/rate/thb/usd
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Get THB to EUR exchange rate → 200 { "date": "...", "base": "THB", "quote": "EUR", "rate": ... })
+//   method: GET    URL: https://api.frankfurter.dev/v2/rate/thb/eur
+//   body: (ไม่มี)
+// ---------------------------------------------------------------
 async function getBahtToUsd() {
   const response = await fetch('https://api.frankfurter.dev/v2/rate/thb/usd', {
     signal: AbortSignal.timeout(5000),

@@ -28,21 +28,14 @@ function checkLoginBody(body) {
 // ---------------------------------------------------------------
 // POST /api/auth/login — ล็อกอินด้วย username หรืออีเมล + รหัสผ่าน (ทุกคนเรียกได้)
 // สำเร็จ -> { data: Admin } และได้ cookie "condong.sid" / ผิด -> 401 / บัญชีถูกปิด (Inactive) -> 403
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200)
+// Postman ตัวอย่างที่ 1 (Reject incorrect password → 401)
 //   method: POST   URL: http://localhost:3000/api/auth/login
+//   header: Content-Type: application/json
+//   body (raw JSON): { "username": "admin_main", "password": "wrong" }
+// Postman ตัวอย่างที่ 2 (Login as SuperAdmin → 200)
+//   method: POST   URL: http://localhost:3000/api/auth/login
+//   header: Content-Type: application/json
 //   body (raw JSON): { "username": "admin_main", "password": "Admin@1234" }
-// Postman ตัวอย่างที่ 2 (ล็อกอินด้วยอีเมล → 200)
-//   method: POST   URL: http://localhost:3000/api/auth/login
-//   body (raw JSON): { "username": "admin@condong.co.th", "password": "Admin@1234" }
-// Postman ตัวอย่างที่ 3 (รหัสผิด → 401)
-//   method: POST   URL: http://localhost:3000/api/auth/login
-//   body (raw JSON): { "username": "admin_main", "password": "wrong-password" }
-// Postman ตัวอย่างที่ 4 (ไม่กรอก → 400)
-//   method: POST   URL: http://localhost:3000/api/auth/login
-//   body (raw JSON): { "username": "" }
-// Postman ตัวอย่างที่ 5 (บัญชีที่ SuperAdmin ตั้งเป็น Inactive ไว้ → 403)
-//   method: POST   URL: http://localhost:3000/api/auth/login
-//   body (raw JSON): { "username": "ops_niran", "password": "Ops@12345" }
 // ---------------------------------------------------------------
 router.post('/auth/login', async (req, res, next) => {
   try {
@@ -103,10 +96,12 @@ router.post('/auth/login', async (req, res, next) => {
 
 // ---------------------------------------------------------------
 // POST /api/auth/logout — ออกจากระบบ (ทุกคนเรียกได้ ถ้าไม่ได้ล็อกอินก็ตอบ ok เหมือนกัน)
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": { "ok": true } })
+// Postman ตัวอย่างที่ 1 (Logout → 200 { "data": { "ok": true } })
 //   method: POST   URL: http://localhost:3000/api/auth/logout
-// Postman ตัวอย่างที่ 2 (เช็กว่าออกจริง: เรียก GET /api/auth/me ต่อ → 401)
-//   method: GET    URL: http://localhost:3000/api/auth/me
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Logout when already logged out → 200 { "data": { "ok": true } })
+//   method: POST   URL: http://localhost:3000/api/auth/logout
+//   body: (ไม่มี)
 // ---------------------------------------------------------------
 router.post('/auth/logout', async (req, res, next) => {
   try {
@@ -125,10 +120,12 @@ router.post('/auth/logout', async (req, res, next) => {
 // ---------------------------------------------------------------
 // GET /api/auth/me — ดูข้อมูลแอดมินที่ล็อกอินอยู่ (ต้องล็อกอิน)
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (ล็อกอินแล้ว → 200 { "data": Admin })
+// Postman ตัวอย่างที่ 1 (Read current session → 200 { "data": Admin })
 //   method: GET    URL: http://localhost:3000/api/auth/me
-// Postman ตัวอย่างที่ 2 (ยังไม่ล็อกอิน / ล็อกเอาต์แล้ว → 401)
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Session after logout → 401)
 //   method: GET    URL: http://localhost:3000/api/auth/me
+//   body: (ไม่มี, เรียกหลัง POST /api/auth/logout)
 // ---------------------------------------------------------------
 router.get('/auth/me', requireLogin, async (req, res, next) => {
   try {

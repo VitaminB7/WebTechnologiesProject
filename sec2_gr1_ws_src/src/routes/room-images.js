@@ -124,14 +124,12 @@ async function saveImageRows(roomId, files, username) {
 // POST /api/rooms/:id/images — อัปโหลดรูปห้อง (ต้องล็อกอิน) ได้ครั้งละไม่เกิน 5 รูป
 // รับเฉพาะ jpg / png / webp ไฟล์ละไม่เกิน 2 MB (ตรวจจากเนื้อไฟล์จริง) สำเร็จได้ Room ตัวเต็มกลับไป
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": Room } มี images: [{ imageId, url }])
-//   method: POST   URL: http://localhost:3000/api/rooms/L-1201/images
-//   body: เลือก form-data -> key "images" เปลี่ยนชนิดเป็น File -> เลือกรูป .jpg/.png (เพิ่มได้หลายแถว ชื่อ key เดิม)
-// Postman ตัวอย่างที่ 2 (ไฟล์ไม่ใช่รูปจริง เช่นไฟล์ข้อความเปลี่ยนชื่อเป็น .jpg → 400 fields.images)
-//   method: POST   URL: http://localhost:3000/api/rooms/L-1201/images
-//   body: form-data -> key "images" (File) = fake.jpg
-// Postman ตัวอย่างที่ 3 (ไม่มีห้องนี้ → 404)
-//   method: POST   URL: http://localhost:3000/api/rooms/L-4242/images   body: form-data รูปจริง 1 รูป
+// Postman ตัวอย่างที่ 1 (Upload room photo → 200 { "data": Room } มี images: [{ imageId, url }])
+//   method: POST   URL: http://localhost:3000/api/rooms/L-1999/images
+//   body (form-data): key "images" (File) = sec2_gr1_fe_src/public/img/appliance-sofa.png
+// Postman ตัวอย่างที่ 2 (Upload room photo without file → 400)
+//   method: POST   URL: http://localhost:3000/api/rooms/L-1999/images
+//   body (form-data): [] (ไม่แนบไฟล์)
 // ---------------------------------------------------------------
 router.post('/rooms/:id/images', requireLogin, uploadImages, async (req, res, next) => {
   // ถึงตรงนี้ multer บันทึกไฟล์ลงโฟลเดอร์แล้ว ถ้าคำขอไม่ผ่าน ต้องลบไฟล์ทิ้ง
@@ -174,10 +172,12 @@ router.post('/rooms/:id/images', requireLogin, uploadImages, async (req, res, ne
 // ---------------------------------------------------------------
 // DELETE /api/rooms/:id/images/:imageId — ลบรูป 1 รูปของห้อง (ต้องล็อกอิน) ลบทั้งแถวใน DB และไฟล์
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": Room } รูปนั้นหายไปจาก images)
-//   method: DELETE URL: http://localhost:3000/api/rooms/L-1201/images/7
-// Postman ตัวอย่างที่ 2 (ไม่มีรูปนี้ในห้องนี้ → 404)
-//   method: DELETE URL: http://localhost:3000/api/rooms/L-1201/images/99999
+// Postman ตัวอย่างที่ 1 (Delete uploaded image → 200 { "data": Room } รูปนั้นหายไปจาก images)
+//   method: DELETE URL: http://localhost:3000/api/rooms/L-1999/images/{{imageId}}
+//   body: (ไม่มี, ใช้ imageId ที่ได้จาก POST /api/rooms/L-1999/images)
+// Postman ตัวอย่างที่ 2 (Delete non-existent image → 404)
+//   method: DELETE URL: http://localhost:3000/api/rooms/L-1999/images/99999
+//   body: (ไม่มี)
 // ---------------------------------------------------------------
 router.delete('/rooms/:id/images/:imageId', requireLogin, async (req, res, next) => {
   try {

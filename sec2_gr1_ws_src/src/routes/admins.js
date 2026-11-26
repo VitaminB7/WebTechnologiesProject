@@ -112,14 +112,12 @@ function sendEmailTaken(res) {
 //   q = username หรือชื่อ/นามสกุลมีคำนี้, role = Admin / SuperAdmin, email = อีเมลมีคำนี้,
 //   status = Active / Inactive
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง (ต้องเป็น SuperAdmin)
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": [Admin...] })
-//   method: GET    URL: http://localhost:3000/api/admins?q=ploy&role=Admin&email=condong
-// Postman ตัวอย่างที่ 2 (role ผิด → 400 fields.role)
-//   method: GET    URL: http://localhost:3000/api/admins?role=root
-// Postman ตัวอย่างที่ 2.1 (เฉพาะบัญชีที่ถูกปิด → 200)
-//   method: GET    URL: http://localhost:3000/api/admins?status=Inactive
-// Postman ตัวอย่างที่ 3 (ล็อกอินเป็น Admin ธรรมดา เช่น listing_ploy → 403)
+// Postman ตัวอย่างที่ 1 (List administrators → 200 { "data": [Admin...] })
 //   method: GET    URL: http://localhost:3000/api/admins
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Search administrators with three criteria → 200 { "data": [Admin...] })
+//   method: GET    URL: http://localhost:3000/api/admins?q=ploy&role=Admin&email=condong
+//   body: (ไม่มี)
 // ---------------------------------------------------------------
 router.get('/admins', superAdminOnly, async (req, res, next) => {
   try {
@@ -182,10 +180,12 @@ router.get('/admins', superAdminOnly, async (req, res, next) => {
 // ---------------------------------------------------------------
 // GET /api/admins/:username — ดูแอดมิน 1 คน (SuperAdmin เท่านั้น)
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": Admin })
-//   method: GET    URL: http://localhost:3000/api/admins/listing_ploy
-// Postman ตัวอย่างที่ 2 (ไม่มีคนนี้ → 404)
+// Postman ตัวอย่างที่ 1 (Read demo administrator → 200 { "data": Admin })
+//   method: GET    URL: http://localhost:3000/api/admins/phase2_demo
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Read non-existent administrator → 404)
 //   method: GET    URL: http://localhost:3000/api/admins/nobody
+//   body: (ไม่มี)
 // ---------------------------------------------------------------
 router.get('/admins/:username', superAdminOnly, async (req, res, next) => {
   try {
@@ -208,16 +208,16 @@ router.get('/admins/:username', superAdminOnly, async (req, res, next) => {
 // ---------------------------------------------------------------
 // POST /api/admins — เพิ่มแอดมินใหม่ (SuperAdmin เท่านั้น) สำเร็จ → 201
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 201 { "data": Admin })
+// Postman ตัวอย่างที่ 1 (Create demo administrator → 201 { "data": Admin })
 //   method: POST   URL: http://localhost:3000/api/admins
-//   body (raw JSON): { "username": "staff_new", "password": "Staff@1234", "firstName": "Mana",
-//                      "lastName": "Deejai", "address": "", "role": "Admin", "email": "mana@example.com",
-//                      "status": "Active" }
-// Postman ตัวอย่างที่ 2 (ข้อมูลผิด → 400)
+//   header: Content-Type: application/json
+//   body (raw JSON):
+//   { "username": "phase2_demo", "firstName": "Demo", "lastName": "Admin", "password": "Demo@1234",
+//     "role": "Admin", "email": "phase2_demo@example.com", "status": "Active", "address": "Bangkok" }
+// Postman ตัวอย่างที่ 2 (Create administrator with invalid data → 400)
 //   method: POST   URL: http://localhost:3000/api/admins
+//   header: Content-Type: application/json
 //   body (raw JSON): { "username": "a-b", "password": "short", "role": "root" }
-// Postman ตัวอย่างที่ 3 (username หรืออีเมลซ้ำ → 409)
-//   method: POST   URL: http://localhost:3000/api/admins   body: เหมือนตัวอย่างที่ 1 แต่ "username": "admin_main"
 // ---------------------------------------------------------------
 router.post('/admins', superAdminOnly, async (req, res, next) => {
   try {
@@ -327,16 +327,16 @@ async function updateAdmin(username, admin, hash, actor) {
 // password เว้นว่าง = ใช้รหัสเดิม / status ไม่ส่ง = ใช้ค่าเดิม
 // เปลี่ยน role ของตัวเอง หรือปิดบัญชีตัวเอง (Inactive) ไม่ได้ (400)
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": Admin })
-//   method: PUT    URL: http://localhost:3000/api/admins/listing_ploy
-//   body (raw JSON): { "firstName": "Ploy", "lastName": "Srisuk", "address": "Bangkok",
-//                      "role": "Admin", "email": "ploy.s@condong.co.th", "password": "" }
-// Postman ตัวอย่างที่ 2 (ล็อกอินเป็น admin_main แล้วเปลี่ยน role ตัวเอง → 400 fields.role)
+// Postman ตัวอย่างที่ 1 (Update demo administrator → 200 { "data": Admin })
+//   method: PUT    URL: http://localhost:3000/api/admins/phase2_demo
+//   header: Content-Type: application/json
+//   body (raw JSON):
+//   { "firstName": "Updated", "lastName": "Admin", "role": "Admin",
+//     "email": "phase2_demo@example.com", "status": "Active", "address": "Bangkok" }
+// Postman ตัวอย่างที่ 2 (Reject changing own role → 400)
 //   method: PUT    URL: http://localhost:3000/api/admins/admin_main
+//   header: Content-Type: application/json
 //   body (raw JSON): { "firstName": "Somchai", "lastName": "Jaidee", "role": "Admin" }
-// Postman ตัวอย่างที่ 3 (ปิดบัญชีคนอื่น → 200, คนนั้นล็อกอินไม่ได้จนกว่าจะเปิดกลับเป็น Active)
-//   method: PUT    URL: http://localhost:3000/api/admins/ops_niran
-//   body (raw JSON): { "firstName": "Niran", "lastName": "Thongdee", "role": "Admin", "status": "Inactive" }
 // ---------------------------------------------------------------
 router.put('/admins/:username', superAdminOnly, async (req, res, next) => {
   try {
@@ -386,12 +386,12 @@ router.put('/admins/:username', superAdminOnly, async (req, res, next) => {
 // DELETE /api/admins/:username — ลบแอดมิน (SuperAdmin เท่านั้น) ลบตัวเองไม่ได้ (400)
 // แถว Log ของคนที่ถูกลบจะถูกลบตาม (FK ON DELETE CASCADE)
 // ต้องล็อกอินก่อน (POST /api/auth/login) — Postman เก็บ cookie ให้เอง
-// Postman ตัวอย่างที่ 1 (สำเร็จ → 200 { "data": { "ok": true } })
-//   method: DELETE URL: http://localhost:3000/api/admins/ops_niran
-// Postman ตัวอย่างที่ 2 (ลบตัวเอง ขณะล็อกอินเป็น admin_main → 400)
+// Postman ตัวอย่างที่ 1 (Delete demo administrator → 200 { "data": { "ok": true } })
+//   method: DELETE URL: http://localhost:3000/api/admins/phase2_demo
+//   body: (ไม่มี)
+// Postman ตัวอย่างที่ 2 (Reject deleting own account → 400)
 //   method: DELETE URL: http://localhost:3000/api/admins/admin_main
-// Postman ตัวอย่างที่ 3 (ไม่มีคนนี้ → 404)
-//   method: DELETE URL: http://localhost:3000/api/admins/nobody
+//   body: (ไม่มี)
 // ---------------------------------------------------------------
 router.delete('/admins/:username', superAdminOnly, async (req, res, next) => {
   try {

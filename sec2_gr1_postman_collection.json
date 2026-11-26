@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CONDONG condo | ITDS242 Phase 2",
-    "description": "Run in order on the seeded demo database. Keep the cookie jar enabled. Select a room photo for the multipart upload.",
+    "description": "Run in order on the seeded demo database. Keep the cookie jar enabled. Every web service endpoint has 2 test cases. Select a room photo for the multipart upload.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -215,6 +215,39 @@
           ]
         },
         {
+          "name": "Create room with invalid data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/rooms",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": \"{{roomId}}\",\n  \"floor\": 0,\n  \"conditionRating\": 9,\n  \"owner\": {\n    \"phone\": \"0811112222\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Update room",
           "request": {
             "method": "PUT",
@@ -242,6 +275,39 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update non-existent room",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/rooms/L-4242",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"building\": \"Building A\",\n  \"floor\": 19,\n  \"roomType\": \"Studio\",\n  \"bedrooms\": 0,\n  \"size\": 27,\n  \"price\": 11000,\n  \"conditionRating\": 4,\n  \"minimumLease\": 12,\n  \"available\": true,\n  \"description\": \"Attempt to update a room that does not exist.\",\n  \"owner\": {\n    \"name\": \"Demo Owner\",\n    \"phone\": \"080-000-0000\"\n  },\n  \"appliances\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
                 ]
               }
             }
@@ -279,6 +345,29 @@
           ]
         },
         {
+          "name": "Upload room photo without file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/rooms/{{roomId}}/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Delete uploaded image",
           "request": {
             "method": "DELETE",
@@ -298,6 +387,25 @@
           ]
         },
         {
+          "name": "Delete non-existent image",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/rooms/{{roomId}}/images/99999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Delete demo room",
           "request": {
             "method": "DELETE",
@@ -311,6 +419,25 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete non-existent room",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/rooms/L-4242"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
                 ]
               }
             }
@@ -412,6 +539,39 @@
           ]
         },
         {
+          "name": "Create administrator with invalid data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admins",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"a-b\",\n  \"password\": \"short\",\n  \"role\": \"root\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Read demo administrator",
           "request": {
             "method": "GET",
@@ -425,6 +585,25 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read non-existent administrator",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admins/nobody"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
                 ]
               }
             }
@@ -464,6 +643,39 @@
           ]
         },
         {
+          "name": "Reject changing own role",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admins/{{loginUser}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Somchai\",\n  \"lastName\": \"Jaidee\",\n  \"role\": \"Admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Delete demo administrator",
           "request": {
             "method": "DELETE",
@@ -477,6 +689,25 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject deleting own account",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/admins/{{loginUser}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
                 ]
               }
             }
@@ -526,6 +757,25 @@
           ]
         },
         {
+          "name": "Logout when already logged out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Session after logout",
           "request": {
             "method": "GET",
@@ -545,11 +795,50 @@
           ]
         },
         {
+          "name": "Read activity log after logout",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/logs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Get THB to USD exchange rate",
           "request": {
             "method": "GET",
             "header": [],
             "url": "https://api.frankfurter.dev/v2/rate/thb/usd"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test('Positive exchange rate', function () { pm.expect(pm.response.json().rate).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get THB to EUR exchange rate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "https://api.frankfurter.dev/v2/rate/thb/eur"
           },
           "event": [
             {
